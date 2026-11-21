@@ -8,13 +8,11 @@ The frontend for a "strecklista" (a tally list for the shop), originally develop
 [![Repo Size][repo-size-shield]][repo-size-url]
 [![Author][author-shield]][author-url]
 
-<!-- Add a screenshot of the shop page here, e.g. docs/screenshot.png -->
-<!-- ![Shop page](docs/screenshot.png) -->
-
 # Index
 
 1. [About the project](#about-the-project)
 1. [Features](#features)
+1. [Screenshots](#screenshots)
 1. [Built with](#built-with)
 1. [Getting started](#getting-started)
 1. [Configuration](#configuration)
@@ -50,7 +48,19 @@ This repository contains **only the frontend**. It needs the backend, [prit-stre
 - Customizable colour theme
 - Detects when the backend is unreachable
 
+## Screenshots
 
+| Shop | Products | Users |
+|---|---|---|
+| ![Shop page](docs/images/shop-page.png) | ![Products page](docs/images/products-page.png) | ![Users page](docs/images/users-page.png) |
+
+| Cart | Refill item | Update item |
+|---|---|---|
+| ![Shop cart popup](docs/images/shop-cart-popup.png) | ![Refill item popup](docs/images/refill-item-popup.png) | ![Update item](docs/images/update-item.png) |
+
+| User profile | Refill user balance | Style manager |
+|---|---|---|
+| ![User profile page](docs/images/user-profile-page.png) | ![Refill user balance popup](docs/images/refill-user-balance-popup.png) | ![Style manager page](docs/images/style-manager-page.png) |
 
 # Getting started
 
