@@ -25,7 +25,7 @@ The frontend for a "strecklista" (a tally list for the shop), originally develop
 1. [Acknowledgments](#acknowledgments)
 
 # About the project
-Strecklista is a digital tally system for small communities, such as those at Chalmers Student Union. It runs on a display in shared community spaces, showing real-time inventory counts and enabling barcode-scanner purchases from the shop.
+Strecklista is a digital tally system for small communities, such as those at Chalmers Student Union. It can run on a shared display, showing inventory counts and enabling shop purchases.
 
 This repository contains **only the frontend**. It needs the backend, [prit-streck-backend](https://github.com/olillin/prit-streck-backend) by olillin, which stores users, items, balances and transactions and handles authentication.
 
@@ -37,16 +37,19 @@ This repository contains **only the frontend**. It needs the backend, [prit-stre
 ![Docker][docker-shield]
 
 ## Features
-- Shop with barcode-scanner purchases
-- Inventory management: add, edit, refill and favourite items
+- Shop and barcode-scanner view for purchases
+- Inventory management: add, edit, delete, refill and favourite items
 - Balances and deposits, with Swish QR codes for payment
-- Transaction history with search and filters
+- Paginated transaction history with search and filters
 - Login as a user (OAuth2 through Gamma) or as a client (ID and secret) for shared screens
-- "Remember me" for clients, with automatic session renewal
+- "Remember me" for users and clients, with automatic client session renewal
 - Client management with scopes
-- Command console for quick actions
-- Customizable colour theme
-- Detects when the backend is unreachable
+- Command console for quick actions (`help` lists available commands)
+- Customizable colour theme saved in the browser
+- Backend connection status and session-expiry notifications
+
+Transaction search and filters other than the user filter apply to the currently loaded page, not the entire history.
+In the barcode shop, scan a product to add it to the cart or a user to select who pays. The `checkout` and `emptyCart` barcodes complete or clear the cart.
 
 ## Screenshots
 
@@ -64,7 +67,7 @@ This repository contains **only the frontend**. It needs the backend, [prit-stre
 
 # Getting started
 
-You need [Node.js](https://nodejs.org/) 20 or newer and a running backend.
+You need [Node.js](https://nodejs.org/) 20.19 or later in the 20.x series, 22.12 or later in the 22.x series, or 24+ and a running backend. CI and the Docker build use Node.js 20.
 
 ```sh
 # Clone the repository
@@ -80,15 +83,19 @@ npm install
 npm run dev
 ```
 
-The app runs on [http://localhost:3000](http://localhost:3000). Requests to `/api` are proxied to the backend.
+The app runs on [http://localhost:3000](http://localhost:3000). Requests to `/api` are proxied to the backend, with the `/api` prefix removed. Login requires the backend's OAuth configuration to be set up.
 
 # Configuration
 
-Using a .env file is optional, everything will work without one and having it is simply for extra configuration during development. Copy `.env.example` to `.env` to change the defaults.
+An `.env` file is optional. Copy `.env.example` to `.env` and replace its example URL if the development backend is not at the default address.
 
 | Variable | Default | Description |
 |---|---|---|
-| `API_URL` | `http://localhost:8080` | URL of the backend that `/api` is proxied to in development |
+| `API_URL` | `http://localhost:8080` | URL of the backend that `/api` is proxied to by Vite |
+
+`API_URL` configures Vite's development and preview proxy; it does not change the production nginx proxy or the built frontend. The backend must expose `/health` for the connection-status check.
+
+The browser stores theme settings locally. Client login also stores the client ID and secret in browser local storage, including when "Remember me" is disabled; logging out does not remove those credentials. Use only a trusted browser/device for client login.
 
 # Scripts
 
@@ -96,19 +103,25 @@ Using a .env file is optional, everything will work without one and having it is
 |---|---|
 | `npm run dev` | Start the dev server on port 3000 |
 | `npm run build` | Type-check and build for production into `dist/` |
-| `npm run test` | Run the tests in watch mode |
-| `npm run test:coverage` | Run the tests once and print a coverage report (HTML report in `coverage/`) |
+| `npm run test` | Run the tests (watch mode in an interactive terminal) |
+| `npm test -- --run` | Run the tests once |
+| `npm run test:coverage -- --run` | Run the tests once and print a coverage report (HTML report in `coverage/`) |
+| `npm run lint` | Run ESLint |
+| `npm run preview` | Preview the production build locally |
 | `npm run sonar` | Send the project to your own SonarQube server for analysis (see [Code analysis](#code-analysis)) |
 
 # Testing
 
-Tests use [Vitest](https://vitest.dev/) and Testing Library. They cover the API layer, adapters, contexts and utilities.
+Tests use [Vitest](https://vitest.dev/) and Testing Library. They cover the API layer, adapters, contexts, components, pages and utilities.
 
 ```sh
-npm run test:coverage
+npm run test:coverage -- --run
 ```
 
 The coverage badge is updated by a GitHub Actions workflow on every push to `main`.
+The frontend test workflow also runs tests, lint and a build on pushes to `main`, `dev` and `production`, and on pull requests targeting `main` or `dev`.
+
+For frontend data flow and development conventions, see [Frontend Architecture](docs/ARCHITECTURE.md).
 
 # Code analysis
 
@@ -131,7 +144,7 @@ The project can optionally be analyzed with [SonarQube](https://www.sonarsource.
 4. Generate coverage, then run the analysis:
 
 ```sh
-   npm run test:coverage
+   npm run test:coverage -- --run
    npm run sonar
 ```
 
@@ -139,7 +152,7 @@ Never commit your token. The temporary `.scannerwork/` folder is git-ignored.
 
 # Deployment
 
-The repository includes a `Dockerfile`, a `docker-compose.yml` and an `nginx.conf`. The app is built into static files and served by nginx.
+The repository includes a `Dockerfile`, a `docker-compose.yml` and an `nginx.conf`. The app is built into static files and served by nginx. Compose defines only the frontend: configure the backend separately on a shared Docker network with the DNS name or network alias `strecklista-backend` before starting nginx.
 
 ```sh
 docker compose up --build
@@ -147,7 +160,9 @@ docker compose up --build
 
 The app is then available on [http://localhost:3000](http://localhost:3000) (host port 3000 maps to port 80 in the container).
 
-**The backend must be running on the same Docker network, reachable as `strecklista-backend` on port 8080.** nginx looks this name up when it starts and will not start without it. To use a different backend, change `proxy_pass` in `nginx.conf`.
+**The backend must be running on the same Docker network, reachable as `strecklista-backend` on port 8080.** The provided Compose file does not create or connect a backend. nginx looks this name up when it starts and will not start without it. To use a different backend, change `proxy_pass` in `nginx.conf`. `npm run preview` uses Vite's proxy rather than this nginx configuration.
+
+On pushes to `production`, GitHub Actions validates the app and publishes `ghcr.io/erikpersson0884/strecklista/app` with `latest` and commit-SHA tags for amd64 and arm64.
 
 ## How nginx is configured
 
@@ -161,7 +176,7 @@ If you want to contribute, follow these steps:
 
 1. Fork the repository
 2. Create a new branch (`git checkout -b feature-branch`)
-3. Make your changes and run the tests (`npm run test:coverage`)
+3. Make your changes and run the tests (`npm run test:coverage -- --run`)
 4. Commit your changes (`git commit -m 'Add new feature'`)
 5. Push to the branch (`git push origin feature-branch`)
 6. Create a Pull Request
