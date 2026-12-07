@@ -47,6 +47,7 @@ This repository contains **only the frontend**. It needs the backend, [prit-stre
 - Command console for quick actions (`help` lists available commands)
 - Customizable colour theme saved in the browser
 - Backend connection status and session-expiry notifications
+- Optional web push notifications for purchases and deposits made by someone else, configurable from the user profile
 
 Transaction search and filters other than the user filter apply to the currently loaded page, not the entire history.
 In the barcode shop, scan a product to add it to the cart or a user to select who pays. The `checkout` and `emptyCart` barcodes complete or clear the cart.
@@ -96,6 +97,10 @@ An `.env` file is optional. Copy `.env.example` to `.env` and replace its exampl
 `API_URL` configures Vite's development and preview proxy; it does not change the production nginx proxy or the built frontend. The backend must expose `/health` for the connection-status check.
 
 The browser stores theme settings locally. Client login also stores the client ID and secret in browser local storage, including when "Remember me" is disabled; logging out does not remove those credentials. Use only a trusted browser/device for client login.
+
+Web push requires a user login, HTTPS (or localhost), a browser with Push API support, and a backend configured with VAPID keys and its database migrations. Open Pushnotiser from your profile to enable it; permission is requested only when you activate it. On iOS/iPadOS, first add the app to the Home Screen and open it there. Purchase and deposit preferences apply across all devices and groups. Logging out removes the current browser's subscription; if removal fails, sign in again and log out to retry. If the server's VAPID keys change, disable and re-enable push on each device. Notification clicks open transaction history for the current backend group, not a specific transaction. Delivery is best-effort.
+
+Purchase notifications are generic by default. When supported by the backend, you can opt in to show item names and quantities; these may appear on lock screens. This preference applies across all your devices and groups.
 
 # Scripts
 

@@ -87,6 +87,13 @@ describe('ProfilePage', () => {
       expect(mockNavigate).toHaveBeenCalledWith('/clients');
     });
 
+    it('opens the push notification settings page', async () => {
+      setup({ currentUser: user });
+      await userEvent.click(screen.getByRole('button', { name: 'Pushnotiser' }));
+      expect(mockNavigate).toHaveBeenCalledWith('/profile/notifications');
+      expect(screen.queryByText(/Få notiser när/)).not.toBeInTheDocument();
+    });
+
     it.each([null, undefined])('falls back to the default image when the icon is %s', (icon) => {
       setup({ currentUser: { ...user, icon } });
       expect(image()).toHaveAttribute('src', backUpIcon);
@@ -111,6 +118,8 @@ describe('ProfilePage', () => {
       setup({ currentClient: client });
       expect(screen.queryByText(/Saldo/)).not.toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Mina Klienter' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Pushnotiser' })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Pushnotiser' })).not.toBeInTheDocument();
     });
 
     it.each([

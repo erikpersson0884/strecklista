@@ -4,6 +4,7 @@ import { setAuthToken as setAuthTokenInAxios, UNAUTHORIZED_EVENT } from "@/api/a
 import authApi from "@/api/authApi";
 import userApi from "@/api/userApi";
 import { getTokenPayload, getMsUntilExpiry, isTokenValid } from "@/utils/tokenUtils";
+import { disablePushOnLogout } from "@/utils/push";
 
 import useNotificationContext from "./NotificationContext";
 
@@ -50,11 +51,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         timersRef.current = {};
     };
     const isAuthenticatedRef = useRef(false);
+    const currentUserRef = useRef<User | null>(null);
 
 
     useEffect(() => {
         isAuthenticatedRef.current = isAuthenticated;
     }, [isAuthenticated]);
+
+    useEffect(() => {
+        currentUserRef.current = currentUser;
+    }, [currentUser]);
 
     useEffect(() => clearLogoutTimers, []);
 
@@ -370,6 +376,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     const logout = (): void => {
         clearLogoutTimers();
+        isAuthenticatedRef.current = false;
+        const user = currentUserRef.current;
+        currentUserRef.current = null;
+        if (user) {
+            void disablePushOnLogout(user.id).catch(error => {
+                console.error("Failed to remove push subscription on logout", error);
+                notify("Kunde inte ta bort pushprenumerationen helt. Logga in igen och försök på nytt.", "error");
+            });
+        }
 
         setCurrentClient(null);
         setCurrentUser(null);

@@ -1,0 +1,110 @@
+.push-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+}
+
+.push-settings-card,
+.push-settings-info {
+    box-sizing: border-box;
+    background: var(--card-color);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 1.25rem;
+}
+
+.push-settings-card h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.push-settings-card p,
+.push-settings-info p {
+    color: var(--faint-text-color);
+    font-size: .9rem;
+    line-height: 1.5;
+    margin-top: .4rem;
+}
+
+.push-settings-card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.push-status {
+    flex-shrink: 0;
+    background: var(--accent-color);
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    color: var(--faint-text-color);
+    font-size: .75rem;
+    padding: .35rem .7rem;
+}
+
+.push-status-active {
+    background: var(--success-color);
+    color: var(--text-color);
+}
+
+.push-settings .push-device-button,
+.push-settings .push-retry-button {
+    background: var(--primary-color);
+    width: 100%;
+    margin-top: 1rem;
+}
+
+.push-settings .push-device-button-disable {
+    background: var(--destructive-color);
+}
+
+.push-settings button:disabled {
+    background: var(--accent-color);
+}
+
+.push-preferences {
+    margin-top: .5rem;
+}
+
+.push-preference-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 0;
+}
+
+.push-preference-row + .push-preference-row {
+    border-top: 1px solid var(--border-color);
+}
+
+.push-preference-row:last-child {
+    padding-bottom: 0;
+}
+
+.push-preference-row label {
+    color: var(--text-color);
+    cursor: pointer;
+}
+
+.push-preference-row p {
+    font-size: .8rem;
+}
+
+.push-settings .push-settings-error {
+    color: var(--text-color);
+    background: var(--destructive-color);
+    border-radius: 10px;
+    margin-top: 1rem;
+    padding: .75rem;
+}
+
+.push-settings-info {
+    background: var(--accent-color);
+}
+
+.push-settings-info p {
+    margin: 0;
+}

@@ -11,11 +11,11 @@ api.interceptors.response.use(
     (error) => {
         const status = error.response?.status;
         const url: string = error.config?.url ?? '';
-        const hadToken = !!error.config?.headers?.Authorization;
+        const requestToken = error.config?.headers?.Authorization;
 
-        // Only treat it as an expired session if we actually sent a token,
-        // and it wasn't the login request itself (wrong credentials also give 401).
-        if (status === 401 && hadToken && !url.includes('/oauth2/token')) {
+        // A stale request must not log out a newer session.
+        if (status === 401 && requestToken && requestToken === api.defaults.headers.common.Authorization &&
+            !url.includes('/oauth2/token')) {
             window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
         }
 

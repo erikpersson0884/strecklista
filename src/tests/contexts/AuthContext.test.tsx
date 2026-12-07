@@ -3,12 +3,14 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { AuthProvider, useAuthContext } from '@/contexts/AuthContext';
 import { makeToken } from '../helpers/makeToken';
 
-const { mockNotify, mockUserLogin, mockGetCurrentUser } = vi.hoisted(() => ({
+const { mockNotify, mockUserLogin, mockGetCurrentUser, mockDisablePushOnLogout } = vi.hoisted(() => ({
     mockNotify: vi.fn(),
     mockUserLogin: vi.fn(),
     mockGetCurrentUser: vi.fn(),
+    mockDisablePushOnLogout: vi.fn().mockResolvedValue(undefined),
 }));
 
+vi.mock('@/utils/push', () => ({ disablePushOnLogout: mockDisablePushOnLogout }));
 vi.mock('@/contexts/NotificationContext', () => ({
     default: () => ({ notify: mockNotify }),
     useNotificationContext: () => ({ notify: mockNotify }),
@@ -114,6 +116,7 @@ describe('AuthContext session timers', () => {
         act(() => { vi.advanceTimersByTime(11 * MIN); });
 
         expect(mockNotify).not.toHaveBeenCalled();
+        expect(mockDisablePushOnLogout).toHaveBeenCalledWith(user.id);
     });
 
     // Only passes if you added the "skip the warning when < 2 min remain" tweak.

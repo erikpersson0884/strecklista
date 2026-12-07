@@ -19,6 +19,7 @@ import AboutPage from './pages/aboutPage/AboutPage';
 import ConsolePage from './pages/consolePage/ConsolePage';
 
 import ProfilePage from './pages/profilePage/ProfilePage';
+import PushSettingsPage from './pages/pushSettingsPage/PushSettingsPage';
 import ClientPage from './pages/clientPage/ClientPage';
 import StylePage from './pages/stylePage/StylePage';
 
@@ -32,6 +33,7 @@ const App: React.FC = () => {
         { url: '/balance', component: <BalancePage /> },
         { url: '/transactions', component: <TransactionsPage /> },
         { url: '/profile', component: <ProfilePage /> },
+        { url: '/profile/notifications', component: <PushSettingsPage /> },
         { url: '/clients', component: <ClientPage /> },
         { url: '/barcode-shop', component: <BarcodeShopPage /> },
         { url: '/about', component: <AboutPage /> },

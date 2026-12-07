@@ -1,0 +1,39 @@
+.push-settings-page-content {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 500px;
+    padding-bottom: 2rem;
+}
+
+.push-settings-back {
+    justify-content: flex-start;
+    background: transparent;
+    color: var(--faint-text-color);
+    padding: .5rem 0;
+}
+
+.push-settings-back span {
+    flex-grow: 0;
+    font-size: 1.5rem;
+    line-height: 1;
+}
+
+.push-settings-back:hover {
+    color: var(--text-color);
+    transform: none;
+}
+
+.push-settings-page-header {
+    margin: .75rem 0 1.5rem;
+}
+
+.push-settings-page-header h1 {
+    font-size: 1.75rem;
+    font-weight: 600;
+}
+
+.push-settings-page-header p {
+    color: var(--faint-text-color);
+    margin-top: .5rem;
+    line-height: 1.5;
+}

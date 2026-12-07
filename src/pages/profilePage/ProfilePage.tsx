@@ -44,6 +44,7 @@ const ProfilePage: React.FC = () => {
                 <>
                     <p>Saldo: {currentUser.balance} kr</p>
                     <button className='open-clients-button client-page-navigation-button' onClick={() => void navigate("/clients")}>Mina Klienter</button>
+                    <button className='client-page-navigation-button' onClick={() => void navigate("/profile/notifications")}>Pushnotiser</button>
                 </>
             }
             <button className='client-page-navigation-button' onClick={() => navigate("/style")}>Styling</button>

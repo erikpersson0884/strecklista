@@ -51,6 +51,16 @@ describe('axios 401 interceptor', () => {
         expect(onUnauthorized).not.toHaveBeenCalled();
     });
 
+    it('does not log out a new session when an old request returns 401', async () => {
+        await setAuthToken('new-token');
+        failWith(401);
+
+        await expect(api.get('/user/push/subscription/1', {
+            headers: { Authorization: 'Bearer old-token' },
+        })).rejects.toBeDefined();
+        expect(onUnauthorized).not.toHaveBeenCalled();
+    });
+
     it('does not dispatch for other error statuses', async () => {
         await setAuthToken('abc');
         failWith(500);

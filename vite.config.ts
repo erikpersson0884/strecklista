@@ -46,6 +46,8 @@ export default defineConfig(({ mode }) => {    // This loads the right file base
                     rewrite: (path) => path.replace(/^\/api/, ''),
                 },
             },
+            allowedHosts: ['dev.erik-persson.com'],            
+    // allowedHosts: env.ALLOWED_HOSTS ? env.ALLOWED_HOSTS.split(',') : undefined,
         },
         resolve: {
             alias: {
